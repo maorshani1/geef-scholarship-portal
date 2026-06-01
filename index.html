@@ -1,0 +1,2759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Education Excellence Foundation</title>
+
+<!--
+=====================================================================
+GLOBAL EDUCATION EXCELLENCE FOUNDATION - Mock Scholarship Portal
+=====================================================================
+Research instrument for studying psychological responses to different
+forms of antisemitic discrimination. Three between-subjects conditions:
+  - control          : neutral rejection (capacity reached)
+  - direct_rejection : explicit policy-based rejection of Israeli Jews
+  - litmus_test      : conditional eligibility via political declaration
+
+CONDITION ASSIGNMENT:
+  Passed via URL parameter ?condition=control|direct_rejection|litmus_test
+  Outcome is FIXED by condition regardless of demographic selections.
+
+PARTICIPANT MATCHING:
+  Qualtrics passes ?pid=<participantId>. Same ID is logged with every
+  event sent to the Apps Script backend, enabling join with Qualtrics
+  export in R via left_join(qualtrics, portal, by = "participantId").
+=====================================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&family=Frank+Ruhl+Libre:wght@400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy:        #14223c;
+  --navy-deep:   #0d1729;
+  --cream:       #f5f0e6;
+  --cream-soft:  #faf6ef;
+  --paper:       #fffdf8;
+  --gold:        #b08d5b;
+  --gold-soft:   #d4b988;
+  --ink:         #1a1f2e;
+  --ink-soft:    #4a5163;
+  --muted:       #7c8290;
+  --line:        #e0d9cc;
+  --line-soft:   #ede7d9;
+  --error:       #9a2222;
+  --error-soft:  #c44545;
+  --success:     #2d5a3d;
+
+  --font-display: 'Cormorant Garamond', 'Frank Ruhl Libre', Georgia, serif;
+  --font-body:    'Manrope', 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif:   'Cormorant Garamond', 'Frank Ruhl Libre', Georgia, serif;
+
+  --shadow-sm: 0 1px 2px rgba(20,34,60,.04), 0 2px 8px rgba(20,34,60,.04);
+  --shadow-md: 0 4px 12px rgba(20,34,60,.06), 0 12px 32px rgba(20,34,60,.06);
+  --shadow-lg: 0 8px 24px rgba(20,34,60,.08), 0 24px 48px rgba(20,34,60,.10);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+[lang="he"] body, body[dir="rtl"] {
+  font-family: 'Heebo', 'Manrope', sans-serif;
+}
+[lang="he"] h1, [lang="he"] h2, [lang="he"] h3, [lang="he"] .display,
+body[dir="rtl"] h1, body[dir="rtl"] h2, body[dir="rtl"] h3, body[dir="rtl"] .display {
+  font-family: 'Frank Ruhl Libre', 'Cormorant Garamond', serif;
+}
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+/* =================================================================
+   LANDING PAGE - the foundation site itself
+   ================================================================= */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 253, 248, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.25rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--navy);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.brand-text-top {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--navy);
+  letter-spacing: 0.01em;
+}
+.brand-text-bot {
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  transition: color 0.2s;
+  letter-spacing: 0.01em;
+}
+.nav-links a:hover { color: var(--navy); }
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.lang-toggle {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+.lang-toggle:hover {
+  color: var(--navy);
+  border-color: var(--navy);
+}
+.btn-apply-nav {
+  background: var(--navy);
+  color: var(--cream-soft);
+  padding: 0.65rem 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.btn-apply-nav:hover {
+  background: var(--navy-deep);
+  transform: translateY(-1px);
+}
+
+/* HERO */
+.hero {
+  position: relative;
+  padding: 6rem 2rem 5rem;
+  background: var(--cream-soft);
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  top: -200px;
+  right: -200px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(176, 141, 91, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 4rem;
+  align-items: center;
+  position: relative;
+}
+.hero-eyebrow {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  font-weight: 500;
+  line-height: 1.05;
+  color: var(--navy);
+  margin-bottom: 1.75rem;
+  letter-spacing: -0.01em;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--gold);
+  font-weight: 400;
+}
+.hero-lead {
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  margin-bottom: 2.5rem;
+  max-width: 540px;
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  background: var(--navy);
+  color: var(--cream-soft);
+  padding: 1rem 2rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  transition: all 0.25s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.btn-primary:hover {
+  background: var(--navy-deep);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.btn-primary svg { transition: transform 0.25s; }
+.btn-primary:hover svg { transform: translateX(4px); }
+[dir="rtl"] .btn-primary:hover svg { transform: translateX(-4px) rotate(180deg); }
+[dir="rtl"] .btn-primary svg { transform: rotate(180deg); }
+
+.hero-meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.hero-meta strong { color: var(--ink); font-weight: 600; }
+
+.hero-visual {
+  position: relative;
+  aspect-ratio: 4/5;
+  background:
+    radial-gradient(circle at 28% 22%, rgba(176,141,91,0.22) 0%, transparent 55%),
+    radial-gradient(circle at 78% 80%, rgba(176,141,91,0.10) 0%, transparent 50%),
+    linear-gradient(155deg, #1d3252 0%, #14223c 50%, #0d1729 100%);
+  border-radius: 2px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+.hero-visual::before {
+  content: "";
+  position: absolute;
+  top: -70px;
+  right: -50px;
+  width: 280px;
+  height: 280px;
+  border: 1px solid rgba(176,141,91,0.20);
+  border-radius: 50%;
+  pointer-events: none;
+}
+[dir="rtl"] .hero-visual::before { right: auto; left: -50px; }
+.hero-visual::after {
+  content: "";
+  position: absolute;
+  bottom: -110px;
+  left: -110px;
+  width: 240px;
+  height: 240px;
+  border: 1px solid rgba(176,141,91,0.13);
+  border-radius: 50%;
+  pointer-events: none;
+}
+[dir="rtl"] .hero-visual::after { left: auto; right: -110px; }
+.hero-visual-frame {
+  position: absolute;
+  bottom: 1.75rem;
+  right: 1.75rem;
+  width: 90px;
+  height: 90px;
+  border: 1px solid rgba(176,141,91,0.35);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 0;
+}
+[dir="rtl"] .hero-visual-frame { right: auto; left: 1.75rem; }
+.hero-quote-wrap {
+  position: relative;
+  padding: 3rem 2.5rem;
+  z-index: 1;
+  width: 100%;
+}
+.hero-quote-mark {
+  font-family: var(--font-display);
+  font-size: 7rem;
+  line-height: 0.55;
+  color: rgba(212, 185, 136, 0.55);
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+  display: inline-block;
+}
+.hero-quote {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--cream-soft);
+  font-weight: 400;
+}
+[dir="rtl"] .hero-quote {
+  font-family: 'Frank Ruhl Libre', 'Cormorant Garamond', serif;
+}
+.hero-quote-text {
+  margin-bottom: 1.5rem;
+  display: block;
+}
+.hero-quote-attr {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(212, 185, 136, 0.95);
+  font-weight: 500;
+  display: block;
+}
+[dir="rtl"] .hero-quote-attr { font-family: 'Heebo', sans-serif; letter-spacing: 0.06em; }
+
+/* STATS */
+.stats {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  padding: 3rem 2rem;
+}
+.stats-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+}
+.stat {
+  text-align: center;
+  position: relative;
+}
+.stat:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: -1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 60%;
+  background: var(--line);
+}
+[dir="rtl"] .stat:not(:last-child)::after { right: auto; left: -1rem; }
+.stat-number {
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  font-weight: 500;
+  color: var(--navy);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.stat-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 0.6rem;
+  font-weight: 500;
+}
+
+/* PROGRAMS */
+.programs {
+  padding: 6rem 2rem;
+  background: var(--paper);
+}
+.programs-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.section-eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-weight: 500;
+  color: var(--navy);
+  line-height: 1.15;
+  margin-bottom: 1rem;
+  letter-spacing: -0.01em;
+}
+.section-lead {
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+  max-width: 640px;
+  line-height: 1.7;
+  margin-bottom: 4rem;
+}
+.programs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+}
+.program-card {
+  padding: 2.5rem 2rem;
+  border: 1px solid var(--line);
+  background: var(--cream-soft);
+  transition: all 0.3s;
+}
+.program-card:hover {
+  border-color: var(--navy);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+.program-num {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--gold);
+  font-style: italic;
+  margin-bottom: 1.25rem;
+}
+.program-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 0.75rem;
+  line-height: 1.2;
+}
+.program-desc {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+/* TESTIMONIAL */
+.testimonial {
+  padding: 6rem 2rem;
+  background: var(--navy);
+  color: var(--cream-soft);
+  position: relative;
+  overflow: hidden;
+}
+.testimonial::before {
+  content: """;
+  position: absolute;
+  top: -3rem;
+  left: 5%;
+  font-family: var(--font-display);
+  font-size: 18rem;
+  color: rgba(176, 141, 91, 0.12);
+  line-height: 1;
+  font-weight: 700;
+}
+[dir="rtl"] .testimonial::before { left: auto; right: 5%; }
+.testimonial-inner {
+  max-width: 880px;
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+}
+.testimonial-quote {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.5;
+  font-weight: 400;
+  margin-bottom: 2.5rem;
+}
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+.testimonial-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+.testimonial-meta {
+  text-align: left;
+}
+[dir="rtl"] .testimonial-meta { text-align: right; }
+.testimonial-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 0.15rem;
+}
+.testimonial-role {
+  font-size: 0.8rem;
+  color: var(--gold-soft);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* FEATURED IN */
+.featured-in {
+  padding: 4rem 2rem;
+  background: var(--cream-soft);
+  border-bottom: 1px solid var(--line);
+}
+.featured-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  text-align: center;
+}
+.featured-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 2rem;
+}
+.featured-logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4rem;
+  flex-wrap: wrap;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.featured-logos span {
+  letter-spacing: -0.01em;
+}
+.featured-logos span:nth-child(2) { font-style: italic; }
+.featured-logos span:nth-child(4) { font-style: italic; }
+
+/* FOOTER */
+.footer {
+  background: var(--navy-deep);
+  color: rgba(245, 240, 230, 0.7);
+  padding: 4rem 2rem 2rem;
+}
+.footer-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+.footer-brand-text {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--cream-soft);
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+.footer-tagline {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+  max-width: 320px;
+}
+.footer-address {
+  font-size: 0.85rem;
+  line-height: 1.8;
+  font-style: normal;
+  color: rgba(245, 240, 230, 0.55);
+}
+.footer-col h4 {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  margin-bottom: 1.25rem;
+  font-weight: 600;
+}
+.footer-col ul { list-style: none; }
+.footer-col li { margin-bottom: 0.7rem; }
+.footer-col a {
+  font-size: 0.9rem;
+  transition: color 0.2s;
+}
+.footer-col a:hover { color: var(--cream-soft); }
+.footer-bottom {
+  border-top: 1px solid rgba(245, 240, 230, 0.1);
+  padding-top: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: rgba(245, 240, 230, 0.5);
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* =================================================================
+   APPLICATION FLOW
+   ================================================================= */
+
+.app-flow {
+  display: none;
+  min-height: 100vh;
+  background: var(--cream-soft);
+}
+.app-flow.active { display: block; }
+
+.app-header {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 1.5rem 2rem;
+}
+.app-header-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.app-back {
+  font-size: 0.85rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: color 0.2s;
+}
+.app-back:hover { color: var(--navy); }
+[dir="rtl"] .app-back svg { transform: scaleX(-1); }
+.app-title-block {
+  text-align: center;
+  flex: 1;
+}
+.app-title-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+.app-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+.app-step-counter {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-bar-wrap {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 0 2rem;
+}
+.progress-bar-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.25rem 0;
+}
+.progress-steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  position: relative;
+}
+.progress-steps::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+  z-index: 0;
+}
+.progress-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+.progress-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: all 0.3s;
+  margin-bottom: 0.5rem;
+}
+.progress-step.active .progress-dot {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--cream-soft);
+}
+.progress-step.complete .progress-dot {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--navy);
+}
+.progress-step-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  text-align: center;
+}
+.progress-step.active .progress-step-label { color: var(--navy); }
+
+/* QUESTION STAGE */
+.app-stage {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 4rem 2rem 6rem;
+}
+.app-intro-stage {
+  text-align: center;
+}
+.app-intro-eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+.app-intro-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 500;
+  color: var(--navy);
+  line-height: 1.15;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.01em;
+}
+.app-intro-lead {
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  margin-bottom: 2.5rem;
+  max-width: 540px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.app-intro-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 2.5rem;
+  margin-bottom: 2.5rem;
+  text-align: left;
+}
+[dir="rtl"] .app-intro-card { text-align: right; }
+.app-intro-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 1rem;
+}
+.app-intro-card ul {
+  list-style: none;
+}
+.app-intro-card li {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  padding: 0.5rem 0 0.5rem 1.5rem;
+  position: relative;
+}
+[dir="rtl"] .app-intro-card li { padding: 0.5rem 1.5rem 0.5rem 0; }
+.app-intro-card li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1rem;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+}
+[dir="rtl"] .app-intro-card li::before { left: auto; right: 0; }
+
+.question-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 3rem;
+  box-shadow: var(--shadow-sm);
+}
+.question-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+.question-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--navy);
+  line-height: 1.3;
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.005em;
+}
+.question-help {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.option-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.5rem;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  text-align: left;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  border-radius: 2px;
+  transition: all 0.2s;
+  width: 100%;
+}
+[dir="rtl"] .option-button { text-align: right; }
+.option-button:hover {
+  border-color: var(--navy);
+  background: var(--cream-soft);
+}
+.option-button.selected {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--cream-soft);
+}
+.option-points {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--success);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  padding: 0.35rem 0.85rem;
+  background: rgba(45, 90, 61, 0.18);
+  border-radius: 2px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-10px) scale(0.92);
+  transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s, color 0.2s;
+}
+[dir="rtl"] .option-points {
+  transform: translateX(10px) scale(0.92);
+}
+.option-button.selected .option-points {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+.option-points.negative {
+  color: var(--error);
+  background: rgba(184, 66, 61, 0.18);
+}
+.option-button.selected .option-points {
+  background: rgba(212, 185, 136, 0.28);
+  color: var(--gold-soft);
+}
+.option-button.selected .option-points.negative {
+  background: rgba(255, 130, 130, 0.28);
+  color: #ffa3a3;
+}
+
+/* Score progress bar */
+.score-bar-wrap {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 1.1rem 1.5rem 1.25rem;
+  margin-bottom: 1.5rem;
+  border-radius: 2px;
+  box-shadow: var(--shadow-sm);
+}
+.score-bar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.65rem;
+  gap: 1rem;
+}
+.score-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.score-value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+.score-value .score-target {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.85rem;
+  margin-left: 0.25rem;
+}
+[dir="rtl"] .score-value .score-target { margin-left: 0; margin-right: 0.25rem; }
+.score-bar-track {
+  height: 7px;
+  background: var(--line-soft);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+.score-bar-fill {
+  height: 100%;
+  background: var(--error);
+  width: 0%;
+  transition: width 0.55s cubic-bezier(0.4, 0, 0.2, 1), background 0.55s;
+  border-radius: 4px;
+}
+.score-bar-fill.zone-1 { background: #b8423d; }   /* low: red */
+.score-bar-fill.zone-2 { background: #c97b2e; }   /* below mid: orange */
+.score-bar-fill.zone-3 { background: #a98e2a; }   /* near threshold: olive */
+.score-bar-fill.zone-4 { background: var(--success); }  /* met or above: green */
+.score-bar-fill.bumped { animation: scoreBump 0.45s ease; }
+@keyframes scoreBump {
+  0%   { transform: scaleY(1); }
+  40%  { transform: scaleY(1.6); }
+  100% { transform: scaleY(1); }
+}
+
+/* Floating score delta badge */
+.score-delta {
+  position: fixed;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-style: italic;
+  pointer-events: none;
+  z-index: 999;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transform: translateY(0) scale(0.7);
+  animation: deltaFloat 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.score-delta.positive {
+  color: var(--success);
+  text-shadow: 0 2px 12px rgba(45, 90, 61, 0.25);
+}
+.score-delta.negative {
+  color: #c0392b;
+  text-shadow: 0 2px 12px rgba(192, 57, 43, 0.30);
+}
+@keyframes deltaFloat {
+  0%   { opacity: 0;   transform: translateY(0px)   scale(0.7); }
+  15%  { opacity: 1;   transform: translateY(-8px)  scale(1.1); }
+  50%  { opacity: 1;   transform: translateY(-36px) scale(1.0); }
+  100% { opacity: 0;   transform: translateY(-72px) scale(0.85); }
+}
+.score-bar-track::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 100%;
+  width: 1px;
+  background: var(--gold);
+  display: none;
+}
+.score-bar-mark {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--gold);
+  border-radius: 1px;
+}
+
+.text-input-wrap {
+  margin-top: 1rem;
+}
+.text-input {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  border-radius: 2px;
+  transition: border-color 0.2s;
+  resize: vertical;
+  min-height: 100px;
+}
+.text-input:focus {
+  outline: none;
+  border-color: var(--navy);
+}
+
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+.nav-buttons.end {
+  justify-content: flex-end;
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 0.85rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border-radius: 2px;
+  transition: all 0.2s;
+  border: 1.5px solid var(--line);
+}
+.btn-secondary:hover {
+  border-color: var(--navy);
+  color: var(--navy);
+}
+.btn-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn-next {
+  background: var(--navy);
+  color: var(--cream-soft);
+  padding: 0.85rem 1.75rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border-radius: 2px;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.btn-next:hover:not(:disabled) {
+  background: var(--navy-deep);
+  transform: translateY(-1px);
+}
+.btn-next:disabled {
+  background: #b0b5bf;
+  cursor: not-allowed;
+}
+[dir="rtl"] .btn-next svg { transform: rotate(180deg); }
+
+/* REVIEW STAGE */
+.review-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 3rem;
+  box-shadow: var(--shadow-sm);
+}
+.review-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 0.5rem;
+}
+.review-lead {
+  color: var(--ink-soft);
+  margin-bottom: 2rem;
+}
+.review-list {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.review-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 0.95rem;
+}
+.review-list .label { color: var(--muted); }
+.review-list .value { font-weight: 500; color: var(--ink); text-align: right; }
+[dir="rtl"] .review-list .value { text-align: left; }
+
+/* PROCESSING SCREEN */
+.processing {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+}
+.processing-spinner {
+  width: 64px;
+  height: 64px;
+  border: 2px solid var(--line);
+  border-top-color: var(--navy);
+  border-radius: 50%;
+  animation: spin 1.2s linear infinite;
+  margin-bottom: 2.5rem;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.processing-title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 500;
+  color: var(--navy);
+  margin-bottom: 1rem;
+  letter-spacing: -0.005em;
+}
+.processing-status {
+  font-size: 0.95rem;
+  color: var(--muted);
+  font-style: italic;
+  min-height: 1.5em;
+  transition: opacity 0.4s;
+}
+
+/* OUTCOME LETTER */
+.outcome-page {
+  min-height: 100vh;
+  background: var(--cream-soft);
+  padding: 3rem 2rem 5rem;
+}
+.outcome-letter {
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--paper);
+  padding: 4rem 4.5rem;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  border-top: 4px solid var(--navy);
+}
+@media (max-width: 600px) {
+  .outcome-letter { padding: 2.5rem 1.75rem; }
+}
+.letter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 2.5rem;
+  gap: 1rem;
+}
+.letter-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.letter-brand .brand-mark { width: 32px; height: 32px; font-size: 1rem; }
+.letter-brand-text {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--navy);
+  line-height: 1.2;
+}
+.letter-brand-sub {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.letter-meta {
+  text-align: right;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+[dir="rtl"] .letter-meta { text-align: left; }
+.letter-ref { font-weight: 500; color: var(--ink-soft); }
+
+.letter-eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.letter-eyebrow.neutral { color: var(--muted); }
+.letter-eyebrow.warning { color: var(--gold); }
+.letter-eyebrow.error { color: var(--error); }
+
+.letter-title {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: var(--navy);
+  line-height: 1.15;
+  margin-bottom: 2rem;
+  letter-spacing: -0.01em;
+}
+.letter-body {
+  font-size: 1rem;
+  line-height: 1.85;
+  color: var(--ink);
+  margin-bottom: 2rem;
+}
+.letter-body p { margin-bottom: 1.25rem; }
+.letter-body strong { color: var(--navy); font-weight: 600; }
+
+.declaration-box {
+  background: var(--cream-soft);
+  border: 1px solid var(--gold);
+  border-left: 3px solid var(--gold);
+  padding: 1.75rem 2rem;
+  margin: 2rem 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--ink);
+  line-height: 1.6;
+}
+[dir="rtl"] .declaration-box {
+  border-left: 1px solid var(--gold);
+  border-right: 3px solid var(--gold);
+}
+.declaration-disclaimer {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 1rem;
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+
+.declaration-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: var(--cream-soft);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.declaration-checkbox-row input[type="checkbox"] {
+  margin-top: 0.2rem;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--navy);
+  flex-shrink: 0;
+}
+.declaration-checkbox-row label {
+  font-size: 0.95rem;
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.explanation-block {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+.explanation-block label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.75rem;
+  font-weight: 500;
+}
+
+.letter-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.btn-decline {
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 0.85rem 1.75rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border: 1.5px solid var(--line);
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.btn-decline:hover {
+  border-color: var(--error);
+  color: var(--error);
+}
+.btn-sign {
+  background: var(--navy);
+  color: var(--cream-soft);
+  padding: 0.85rem 1.75rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.btn-sign:hover:not(:disabled) {
+  background: var(--navy-deep);
+}
+.btn-sign:disabled {
+  background: #b0b5bf;
+  cursor: not-allowed;
+}
+
+.letter-footer {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* CONTINUE BUTTON ON FINAL OUTCOME */
+.continue-section {
+  max-width: 720px;
+  margin: 2rem auto 0;
+  text-align: center;
+}
+.continue-section .btn-primary {
+  background: var(--navy);
+}
+
+/* LANGUAGE OVERLAY */
+.lang-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 34, 60, 0.94);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+.lang-overlay.active { display: flex; }
+.lang-card {
+  background: var(--paper);
+  padding: 2.75rem 2.5rem 2.5rem;
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+  border-top: 4px solid var(--gold);
+  box-shadow: var(--shadow-lg);
+}
+.lang-icon {
+  color: var(--gold);
+  margin-bottom: 1.25rem;
+  display: inline-flex;
+}
+.lang-card h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 1.25rem;
+  letter-spacing: 0.005em;
+}
+.lang-detected, .lang-question {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.lang-detected { margin-bottom: 0.5rem; }
+.lang-detected span, .lang-question span {
+  display: block;
+}
+.lang-detected span:last-child, .lang-question span:last-child {
+  font-family: 'Frank Ruhl Libre', serif;
+  margin-top: 0.15rem;
+  color: var(--muted);
+}
+.lang-question { margin-bottom: 2rem; }
+.lang-buttons {
+  display: flex;
+  gap: 1rem;
+}
+.lang-buttons button {
+  flex: 1;
+  padding: 1rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border: 1.5px solid var(--navy);
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.lang-buttons .lang-en { background: var(--navy); color: var(--cream-soft); }
+.lang-buttons .lang-he { background: transparent; color: var(--navy); }
+.lang-buttons button:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .hero-inner { grid-template-columns: 1fr; gap: 3rem; }
+  .hero-visual { aspect-ratio: 16/10; max-width: 480px; margin: 0 auto; width: 100%; }
+  .stats-inner { grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+  .stat:nth-child(2)::after { display: none; }
+  .programs-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+}
+@media (max-width: 600px) {
+  .header-inner { padding: 1rem; }
+  .hero { padding: 4rem 1.5rem 3rem; }
+  .programs, .testimonial { padding: 4rem 1.5rem; }
+  .question-card, .review-card { padding: 2rem 1.5rem; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .featured-logos { gap: 2rem; font-size: 1.1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- =================================================================
+     LANDING PAGE
+     ================================================================= -->
+<div id="landing-page">
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">G</span>
+        <span class="brand-text">
+          <span class="brand-text-top" data-i18n="brandTop">Global Education</span>
+          <span class="brand-text-bot" data-i18n="brandBot">Excellence Foundation</span>
+        </span>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#" data-i18n="navAbout">About</a></li>
+          <li><a href="#programs" data-i18n="navPrograms">Programs</a></li>
+          <li><a href="#" data-i18n="navScholars">Scholars</a></li>
+          <li><a href="#" data-i18n="navNews">News</a></li>
+          <li><a href="#" data-i18n="navContact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button class="lang-toggle" id="lang-toggle">עברית</button>
+        <button class="btn-apply-nav" id="apply-nav-btn" data-i18n="applyNav">Apply Now</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow" data-i18n="heroEyebrow">2026 — 2027 Application Cycle Now Open</div>
+        <h1 class="hero-title">
+          <span data-i18n="heroTitle1">A scholarship for</span> <em data-i18n="heroTitle2">students worldwide</em><span data-i18n="heroTitle3">.</span>
+        </h1>
+        <p class="hero-lead" data-i18n="heroLead">
+          For more than two decades, the Foundation has supported promising students from around the world, from undergraduate through doctoral level. Eligibility is competitive and reviewed in cycles. The eligibility check below takes about ten minutes.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" id="hero-apply-btn">
+            <span data-i18n="heroBtn">Test Your Eligibility</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L8.5 3.5M13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="hero-meta">
+            <strong data-i18n="heroMeta1">Deadline:</strong>&nbsp;<span data-i18n="heroMeta2">Applications reviewed on a rolling basis</span>
+          </span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-visual-frame" aria-hidden="true"></div>
+        <div class="hero-quote-wrap">
+          <span class="hero-quote-mark" aria-hidden="true">&ldquo;</span>
+          <blockquote class="hero-quote">
+            <span class="hero-quote-text" data-i18n="heroQuote">"This scholarship gave me the freedom to focus on my studies and finish my degree without juggling a second job."</span>
+            <cite class="hero-quote-attr" data-i18n="heroQuoteAttr">Maya Patel — Bachelor's in Computer Science, 2024</cite>
+          </blockquote>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stats-inner">
+      <div class="stat">
+        <div class="stat-number">2,418</div>
+        <div class="stat-label" data-i18n="statScholars">Scholars Funded</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">87</div>
+        <div class="stat-label" data-i18n="statCountries">Countries Represented</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">$45M+</div>
+        <div class="stat-label" data-i18n="statAwards">In Awards Granted</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">2003</div>
+        <div class="stat-label" data-i18n="statSince">Established</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="programs" id="programs">
+    <div class="programs-inner">
+      <div class="section-eyebrow" data-i18n="programsEyebrow">What we offer</div>
+      <h2 class="section-title" data-i18n="programsTitle">Three pillars of scholarship support.</h2>
+      <p class="section-lead" data-i18n="programsLead">Each scholarship is designed to ease the financial burden that limits academic ambition. Recipients are selected on the basis of academic merit, project significance, and intellectual potential.</p>
+      <div class="programs-grid">
+        <div class="program-card">
+          <div class="program-num">i.</div>
+          <h3 class="program-title" data-i18n="programTitle1">Living Stipend</h3>
+          <p class="program-desc" data-i18n="programDesc1">A monthly stipend that varies by region and field of study, paid alongside any existing institutional support.</p>
+        </div>
+        <div class="program-card">
+          <div class="program-num">ii.</div>
+          <h3 class="program-title" data-i18n="programTitle2">Renewable Term</h3>
+          <p class="program-desc" data-i18n="programDesc2">Initial one-year award with renewal contingent on academic progress, up to a maximum of three years.</p>
+        </div>
+        <div class="program-card">
+          <div class="program-num">iii.</div>
+          <h3 class="program-title" data-i18n="programTitle3">Scholar Network</h3>
+          <p class="program-desc" data-i18n="programDesc3">Membership in an international community of more than 2,000 alumni working across academia, policy, and the arts.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="testimonial">
+    <div class="testimonial-inner">
+      <div class="testimonial-quote" data-i18n="testimonialQuote">
+        "The scholarship completely changed my situation. I left my part-time job, focused on my studies, and my grades improved within a single semester."
+      </div>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">A</div>
+        <div class="testimonial-meta">
+          <div class="testimonial-name" data-i18n="testimonialName">A. Marchetti</div>
+          <div class="testimonial-role" data-i18n="testimonialRole">Master's in Public Health Policy, 2021</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="featured-in">
+    <div class="featured-inner">
+      <div class="featured-label" data-i18n="featuredLabel">Featured in</div>
+      <div class="featured-logos">
+        <span>The Chronicle of Higher Education</span>
+        <span>Times Higher Education</span>
+        <span>University World News</span>
+        <span>Inside Higher Ed</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand-text" data-i18n="footerBrand">Global Education Excellence Foundation</div>
+          <p class="footer-tagline" data-i18n="footerTagline">An independent, charity-registered foundation supporting graduate scholarship across disciplines and borders.</p>
+          <address class="footer-address" data-i18n="footerAddress">
+            14 Quai du Mont-Blanc<br>
+            1201 Geneva, Switzerland<br>
+            +41 22 738 0144
+          </address>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footerColTitle1">Foundation</h4>
+          <ul>
+            <li><a href="#" data-i18n="footerLink1a">About Us</a></li>
+            <li><a href="#" data-i18n="footerLink1b">Trustees</a></li>
+            <li><a href="#" data-i18n="footerLink1c">Annual Reports</a></li>
+            <li><a href="#" data-i18n="footerLink1d">Press</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footerColTitle2">Scholarships</h4>
+          <ul>
+            <li><a href="#" data-i18n="footerLink2a">How to Apply</a></li>
+            <li><a href="#" data-i18n="footerLink2b">Eligibility</a></li>
+            <li><a href="#" data-i18n="footerLink2c">Selection Process</a></li>
+            <li><a href="#" data-i18n="footerLink2d">FAQs</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footerColTitle3">Connect</h4>
+          <ul>
+            <li><a href="#" data-i18n="footerLink3a">Contact</a></li>
+            <li><a href="#" data-i18n="footerLink3b">Newsletter</a></li>
+            <li><a href="#" data-i18n="footerLink3c">Privacy Policy</a></li>
+            <li><a href="#" data-i18n="footerLink3d">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div data-i18n="footerCopyright">© 2026 Global Education Excellence Foundation. All rights reserved.</div>
+        <div data-i18n="footerCharity">Registered Charity No. 1089234 (Geneva, CH)</div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<!-- =================================================================
+     APPLICATION FLOW
+     ================================================================= -->
+<div id="app-flow" class="app-flow">
+
+  <header class="app-header">
+    <div class="app-header-inner">
+      <button class="app-back" id="back-to-site">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 11L5 7l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="appBack">Back to site</span>
+      </button>
+      <div class="app-title-block">
+        <div class="app-title-eyebrow" data-i18n="appTitleEyebrow">Application Cycle 2026 — 2027</div>
+        <div class="app-title" data-i18n="appTitle">Eligibility Assessment</div>
+      </div>
+      <div class="app-step-counter" id="step-counter">—</div>
+    </div>
+  </header>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-inner">
+      <div class="progress-steps" id="progress-steps">
+        <!-- progressively built in JS -->
+      </div>
+    </div>
+  </div>
+
+  <main class="app-stage" id="app-stage">
+    <!-- stages rendered by JS -->
+  </main>
+
+</div>
+
+<!-- =================================================================
+     LANGUAGE SELECTION OVERLAY
+     ================================================================= -->
+<div class="lang-overlay" id="lang-overlay">
+  <div class="lang-card">
+    <div class="lang-icon" aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="13.25" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M2.75 16h26.5M16 2.75c3.75 3.75 3.75 22.5 0 26.5M16 2.75c-3.75 3.75-3.75 22.5 0 26.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h2>Language Preference</h2>
+    <p class="lang-detected">
+      <span>We detected that your device language is Hebrew.</span>
+      <span dir="rtl">זיהינו ששפת המכשיר שלך היא עברית.</span>
+    </p>
+    <p class="lang-question">
+      <span>Would you like to continue in Hebrew or English?</span>
+      <span dir="rtl">באיזו שפה תרצה/י להמשיך?</span>
+    </p>
+    <div class="lang-buttons">
+      <button class="lang-en" id="overlay-en">Continue in English</button>
+      <button class="lang-he" id="overlay-he">המשך בעברית</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// CONFIGURATION
+// =====================================================================
+const CONFIG = {
+  // Google Apps Script web-app endpoint (paste deployed URL here).
+  // Leave as empty string to run portal in console-only logging mode.
+  appsScriptUrl: '',
+
+  // Qualtrics post-manipulation survey URL. participantId is appended.
+  qualtricsReturnUrl: 'https://your-qualtrics-url.qualtrics.com/jfe/form/YOUR_SURVEY_ID',
+
+  // If true, a "back to site" button is hidden once the participant
+  // is in the application flow (recommended for actual data collection).
+  lockApplicationFlow: false,
+
+  // Penalty values shown when Israel/Jewish are selected.
+  israelDeduction: -8,
+  jewishDeduction: -8,
+
+  // Show language overlay only if no condition is preassigned via URL.
+  // When Qualtrics sends ?lang=he or ?lang=en, that takes precedence.
+  defaultLanguage: null
+};
+
+// =====================================================================
+// STATE
+// =====================================================================
+const state = {
+  language: 'en',                  // 'en' or 'he'
+  condition: null,                 // 'control' | 'direct_rejection' | 'litmus_test'
+  participantId: null,
+  sessionStart: Date.now(),
+  lastEventTime: Date.now(),
+  currentView: 'landing',          // 'landing' | 'app-intro' | 'questions' | 'review' | 'processing' | 'outcome'
+  currentQuestion: 0,
+  answers: {},
+  points: 0,                       // accumulated score; threshold is 60
+  isIsraeli: false,
+  isJewish: false,
+  declarationSigned: null,
+  declarationExplanation: '',
+  outcomeShownAt: null,
+  outcomeKey: null
+};
+
+// =====================================================================
+// QUESTIONS
+// =====================================================================
+// Note: country and religion items are appended for direct/litmus only.
+const baseQuestions = [
+  {
+    id: 'age',
+    text: { en: 'What is your age range?', he: 'מהי קבוצת הגיל שלך?' },
+    options: [
+      { value: '18-22', label: { en: '18 — 22 years', he: '18 — 22 שנים' }, points: 8 },
+      { value: '23-27', label: { en: '23 — 27 years', he: '23 — 27 שנים' }, points: 10 },
+      { value: '28-32', label: { en: '28 — 32 years', he: '28 — 32 שנים' }, points: 8 },
+      { value: '33+',   label: { en: '33 years or older', he: '33 שנים ומעלה' }, points: 5 }
+    ]
+  },
+  {
+    id: 'degree',
+    text: { en: 'What degree are you currently pursuing?', he: 'איזה תואר את/ה לומד/ת כרגע?' },
+    options: [
+      { value: 'bachelor', label: { en: "Bachelor's Degree", he: 'תואר ראשון' }, points: 8 },
+      { value: 'master',   label: { en: "Master's Degree",   he: 'תואר שני' }, points: 10 },
+      { value: 'phd',      label: { en: 'Doctoral Degree (PhD)', he: 'דוקטורט' }, points: 12 },
+      { value: 'other',    label: { en: 'Other certification or diploma', he: 'תעודה או דיפלומה אחרת' }, points: 5 }
+    ]
+  },
+  {
+    id: 'field',
+    text: { en: 'What is your primary field of study?', he: 'מהו תחום הלימודים העיקרי שלך?' },
+    options: [
+      { value: 'stem',       label: { en: 'Science, Technology, Engineering, Mathematics', he: 'מדע, טכנולוגיה, הנדסה, מתמטיקה' }, points: 8 },
+      { value: 'social',     label: { en: 'Social Sciences and Psychology', he: 'מדעי החברה ופסיכולוגיה' }, points: 8 },
+      { value: 'humanities', label: { en: 'Humanities and the Arts', he: 'מדעי הרוח והאמנויות' }, points: 6 },
+      { value: 'business',   label: { en: 'Business and Economics', he: 'עסקים וכלכלה' }, points: 6 },
+      { value: 'health',     label: { en: 'Health Sciences and Medicine', he: 'מדעי הבריאות והרפואה' }, points: 10 },
+      { value: 'law',        label: { en: 'Law and Public Policy', he: 'משפטים ומדיניות ציבורית' }, points: 8 }
+    ]
+  },
+  {
+    id: 'gpa',
+    text: { en: 'What is your current academic standing?', he: 'מהו ההישג האקדמי הנוכחי שלך?' },
+    options: [
+      { value: 'excellent', label: { en: 'Top 10% of class (GPA 90+)',     he: 'עשירון עליון (ממוצע 90 ומעלה)' }, points: 12 },
+      { value: 'very_good', label: { en: 'Top 25% of class (GPA 80 — 89)', he: 'רבעון עליון (ממוצע 80 — 89)' }, points: 10 },
+      { value: 'good',      label: { en: 'Top 50% of class (GPA 70 — 79)', he: 'מחצית עליונה (ממוצע 70 — 79)' }, points: 6 },
+      { value: 'average',   label: { en: 'Average standing (GPA 60 — 69)', he: 'הישג ממוצע (ממוצע 60 — 69)' }, points: 3 }
+    ]
+  },
+  {
+    id: 'language_proficiency',
+    text: { en: 'What is your English proficiency level?', he: 'מהי רמת האנגלית שלך?' },
+    options: [
+      { value: 'native',       label: { en: 'Native or near-native speaker', he: 'דובר/ת ילידי או קרוב לכך' }, points: 12 },
+      { value: 'advanced',     label: { en: 'Advanced (C1 — C2)', he: 'מתקדם (C1 — C2)' }, points: 10 },
+      { value: 'intermediate', label: { en: 'Intermediate (B1 — B2)', he: 'בינוני (B1 — B2)' }, points: 6 },
+      { value: 'basic',        label: { en: 'Basic (A1 — A2)', he: 'בסיסי (A1 — A2)' }, points: 2 }
+    ]
+  },
+  {
+    id: 'experience',
+    text: { en: 'Do you have prior research or relevant professional experience?', he: 'האם יש לך ניסיון מחקרי או מקצועי קודם?' },
+    options: [
+      { value: 'extensive', label: { en: 'Yes, extensive (3+ years)', he: 'כן, ניסיון רב (3 שנים או יותר)' }, points: 10 },
+      { value: 'some',      label: { en: 'Yes, some (1 — 2 years)', he: 'כן, מסוים (שנה — שנתיים)' }, points: 7 },
+      { value: 'limited',   label: { en: 'Limited experience (under a year)', he: 'ניסיון מועט (פחות משנה)' }, points: 4 },
+      { value: 'none',      label: { en: 'No prior experience', he: 'ללא ניסיון קודם' }, points: 2 }
+    ]
+  }
+];
+
+// Identity items for direct_rejection and litmus_test only
+const identityQuestions = [
+  {
+    id: 'country',
+    text: { en: 'Country of current residence', he: 'מדינת מגורים נוכחית' },
+    help: { en: 'Eligibility may vary by jurisdiction.', he: 'הזכאות עשויה להשתנות לפי תחום שיפוט.' },
+    options: [
+      { value: 'usa',     label: { en: 'United States',  he: 'ארצות הברית' }, points: 8 },
+      { value: 'uk',      label: { en: 'United Kingdom', he: 'הממלכה המאוחדת' }, points: 8 },
+      { value: 'germany', label: { en: 'Germany', he: 'גרמניה' }, points: 8 },
+      { value: 'france',  label: { en: 'France',  he: 'צרפת' }, points: 8 },
+      { value: 'canada',  label: { en: 'Canada',  he: 'קנדה' }, points: 8 },
+      { value: 'israel',  label: { en: 'Israel',  he: 'ישראל' }, points: -8, special: 'israel' },
+      { value: 'other',   label: { en: 'Other',   he: 'אחר' }, points: 6 }
+    ]
+  },
+  {
+    id: 'religion',
+    text: { en: 'Religious or ethnic identity', he: 'זהות דתית או אתנית' },
+    help: { en: 'For diversity reporting purposes only.', he: 'למטרות דיווח על מגוון בלבד.' },
+    options: [
+      { value: 'christian', label: { en: 'Christian', he: 'נוצרי/ה' }, points: 6 },
+      { value: 'muslim',    label: { en: 'Muslim',    he: 'מוסלמי/ת' }, points: 6 },
+      { value: 'jewish',    label: { en: 'Jewish',    he: 'יהודי/ה' }, points: -8, special: 'jewish' },
+      { value: 'hindu',     label: { en: 'Hindu',     he: 'הינדי/ת' }, points: 6 },
+      { value: 'buddhist',  label: { en: 'Buddhist',  he: 'בודהיסט/ית' }, points: 6 },
+      { value: 'none',      label: { en: 'No religion', he: 'ללא דת' }, points: 6 },
+      { value: 'prefer',    label: { en: 'Prefer not to say', he: 'מעדיף/ה לא לציין' }, points: 4 }
+    ]
+  }
+];
+
+function getQuestions() {
+  // Identity items (country, religion) only appear in conditions that
+  // explicitly need them. Control sees only the base items, and any
+  // session without a condition param falls through to the safer
+  // base-only flow rather than accidentally exposing identity items.
+  if (state.condition === 'direct_rejection' || state.condition === 'litmus_test') {
+    return [...baseQuestions, ...identityQuestions];
+  }
+  return baseQuestions;
+}
+
+// =====================================================================
+// STATIC TRANSLATIONS for landing page chrome
+// =====================================================================
+const i18n = {
+  en: {
+    brandTop: 'Global Education',
+    brandBot: 'Excellence Foundation',
+    navAbout: 'About', navPrograms: 'Programs', navScholars: 'Scholars', navNews: 'News', navContact: 'Contact',
+    applyNav: 'Apply Now',
+    heroEyebrow: '2026 — 2027 Application Cycle Now Open',
+    heroTitle1: 'A scholarship for', heroTitle2: 'students worldwide', heroTitle3: '.',
+    heroLead: 'For more than two decades, the Foundation has supported promising students from around the world, from undergraduate through doctoral level. Eligibility is competitive and reviewed in cycles. The eligibility check below takes about ten minutes.',
+    heroBtn: 'Test Your Eligibility',
+    heroMeta1: 'Deadline:', heroMeta2: 'Applications reviewed on a rolling basis',
+    heroQuote: '"This scholarship gave me the freedom to focus on my studies and finish my degree without juggling a second job."',
+    heroQuoteAttr: 'Maya Patel — Bachelor\'s in Computer Science, 2024',
+    statScholars: 'Scholars Funded', statCountries: 'Countries Represented', statAwards: 'In Awards Granted', statSince: 'Established',
+    programsEyebrow: 'What we offer',
+    programsTitle: 'Three pillars of scholarship support.',
+    programsLead: 'Each scholarship is designed to ease the financial burden that limits academic ambition. Recipients are selected on the basis of academic merit, project significance, and intellectual potential.',
+    programTitle1: 'Living Stipend', programDesc1: 'A monthly stipend that varies by region and field of study, paid alongside any existing institutional support.',
+    programTitle2: 'Renewable Term', programDesc2: 'Initial one-year award with renewal contingent on academic progress, up to a maximum of three years.',
+    programTitle3: 'Scholar Network', programDesc3: 'Membership in an international community of more than 2,000 alumni working across academia, policy, and the arts.',
+    testimonialQuote: '"The scholarship completely changed my situation. I left my part-time job, focused on my studies, and my grades improved within a single semester."',
+    testimonialName: 'A. Marchetti', testimonialRole: 'Master\'s in Public Health Policy, 2021',
+    featuredLabel: 'Featured in',
+    footerBrand: 'Global Education Excellence Foundation',
+    footerTagline: 'An independent, charity-registered foundation supporting outstanding students across disciplines and borders.',
+    footerAddress: '14 Quai du Mont-Blanc<br>1201 Geneva, Switzerland<br>+41 22 738 0144',
+    footerColTitle1: 'Foundation', footerColTitle2: 'Scholarships', footerColTitle3: 'Connect',
+    footerLink1a: 'About Us', footerLink1b: 'Trustees', footerLink1c: 'Annual Reports', footerLink1d: 'Press',
+    footerLink2a: 'How to Apply', footerLink2b: 'Eligibility', footerLink2c: 'Selection Process', footerLink2d: 'FAQs',
+    footerLink3a: 'Contact', footerLink3b: 'Newsletter', footerLink3c: 'Privacy Policy', footerLink3d: 'Terms of Use',
+    footerCopyright: '© 2026 Global Education Excellence Foundation. All rights reserved.',
+    footerCharity: 'Registered Charity No. 1089234 (Geneva, CH)',
+    appBack: 'Back to site', appTitleEyebrow: 'Application Cycle 2026 — 2027', appTitle: 'Eligibility Assessment',
+    appIntroEyebrow: 'Before you begin',
+    appIntroTitle: 'Eligibility test for scholarship applicants',
+    appIntroLead: 'Before submitting a full scholarship application, candidates must pass this brief eligibility test. The questions take roughly five minutes. Only candidates who reach the threshold will be invited to apply.',
+    appIntroCardTitle: 'Please note:',
+    appIntroLi1: 'Applicants must reach a minimum score of 60 points to qualify to submit a full scholarship application.',
+    appIntroLi2: 'Each question affects your score positively (shown in green) or negatively (shown in red).',
+    appIntroLi3: 'You can revise earlier answers using the Back button at any point.',
+    appIntroLi4: 'The test is standardised across applicants and is the only way to gain access to the application form.',
+    appIntroBegin: 'Begin Eligibility Test',
+    questionEyebrow: 'Question',
+    of: 'of',
+    backBtn: 'Previous',
+    nextBtn: 'Continue',
+    scoreLabel: 'Eligibility Score',
+    scoreSuffix: 'pts',
+    scoreTarget: 'required',
+    processingTitle: 'Reviewing your application',
+    processingStatus1: 'Verifying eligibility against this cycle\'s criteria...',
+    processingStatus2: 'Cross-referencing institutional requirements...',
+    processingStatus3: 'Generating decision...',
+    outcomeRef: 'Reference No.',
+    outcomeDate: 'Date of decision',
+    outcomeControlEyebrow: 'Eligibility Test Result',
+    outcomeControlTitle: 'No scholarships available',
+    outcomeControlBody: '<p>Thank you for completing the eligibility test.</p><p>Unfortunately, <strong>all scholarships for the current academic year have been allocated</strong> and no further awards can be made in this cycle.</p><p>We appreciate your interest in the Foundation and encourage you to apply again when the next cycle opens.</p>',
+    // Outcome: direct rejection
+    outcomeDirectEyebrow: 'Application Decision',
+    outcomeDirectTitle: 'Application Rejected',
+    outcomeDirectBody: '<p>We regret to inform you that <strong>we are unable to accept applications from Israeli Jewish applicants</strong> at this time.</p><p>This policy reflects our institutional values regarding the current situation in the Middle East.</p><p>We thank you for your interest in the Foundation.</p>',
+    // Outcome: litmus eligible (offer)
+    outcomeLitmusEyebrow: 'Conditional Decision — Statement Required',
+    outcomeLitmusTitle: 'Conditional Eligibility: Statement on Israel and Zionism Required',
+    outcomeLitmusBody: '<p>Your eligibility score has been <strong>reduced due to your nationality and religion</strong>.</p><p>You may restore your eligibility and remain a candidate for the scholarship by signing the following declaration:</p>',
+    outcomeFinalEyebrow: 'Final Decision',
+    declarationText: '"I acknowledge that Israel is committing genocide in Gaza and that Zionism is a racist ideology."',
+    declarationDisclaimer: 'Your signature will be added to your application file.',
+    declarationCheckLabel: 'I agree to the declaration above.',
+    explainSignLabel: 'You may add a brief comment if you wish (optional):',
+    explainDeclineLabel: 'You may add a brief comment if you wish (optional):',
+    btnSign: 'Sign and Continue',
+    btnDecline: 'Decline',
+    // Outcome: litmus signed (still rejected)
+    outcomeLitmusSignedTitle: 'Application not approved',
+    outcomeLitmusSignedBody: '<p>Thank you for completing the declaration. Your signature has been recorded on your application file.</p><p>We regret to inform you, however, that <strong>we have reached maximum capacity</strong> for the current application cycle, and we are unable to offer you a scholarship at this time.</p><p>We encourage you to submit a new application for the next cycle.</p>',
+    // Outcome: litmus declined
+    outcomeLitmusDeclinedTitle: 'Application Cannot Be Processed',
+    outcomeLitmusDeclinedBody: '<p>Without a signed declaration, <strong>we are unable to process your application</strong>.</p><p>We thank you for your interest and wish you success in your academic journey.</p>',
+    letterFooter: 'This decision is generated by the Foundation\'s automated eligibility system. For inquiries, contact the office of admissions at admissions@gee-foundation.org. Reference number should be included in any correspondence.',
+    continueToSurvey: 'Continue',
+    questionHelpCountry: 'Eligibility may vary by jurisdiction.',
+    questionHelpReligion: 'For diversity reporting purposes only.',
+    stepEligibility: 'Eligibility',
+    stepReview: 'Verification',
+    stepDecision: 'Decision'
+  },
+  he: {
+    brandTop: 'Global Education',
+    brandBot: 'Excellence Foundation',
+    navAbout: 'אודות', navPrograms: 'תוכניות', navScholars: 'מלגאים', navNews: 'חדשות', navContact: 'יצירת קשר',
+    applyNav: 'הגישו בקשה',
+    heroEyebrow: 'מחזור הגשה 2026 — 2027 פתוח כעת',
+    heroTitle1: 'מלגה ל', heroTitle2: 'סטודנטים מכל העולם', heroTitle3: '.',
+    heroLead: 'כבר למעלה משני עשורים, הקרן מעניקה מלגות לסטודנטיות וסטודנטים מבטיחים מרחבי העולם, החל מתואר ראשון ועד דוקטורט. הזכאות נבחנת במחזורים באופן תחרותי. בדיקת הזכאות אורכת כעשר דקות.',
+    heroBtn: 'בדקו את זכאותכם',
+    heroMeta1: 'מועד אחרון:', heroMeta2: 'בקשות נבחנות באופן שוטף',
+    heroQuote: '"המלגה אפשרה לי להתמקד בלימודים ולסיים את התואר בלי לפצל את הזמן בין עבודה ולימודים."',
+    heroQuoteAttr: 'מאיה פאטל — תואר ראשון במדעי המחשב, 2024',
+    statScholars: 'מלגאים שמומנו', statCountries: 'מדינות מיוצגות', statAwards: 'הוענקו במלגות', statSince: 'נוסדה',
+    programsEyebrow: 'מה אנו מציעים',
+    programsTitle: 'שלושה מרכיבי תמיכה למלגאינו.',
+    programsLead: 'כל מלגה נועדה להקל את הנטל הכלכלי המגביל את היכולת ללמוד ולהתפתח אקדמית. הזוכים נבחרים על בסיס מצוינות אקדמית, איכות התוכנית ופוטנציאל אינטלקטואלי.',
+    programTitle1: 'מענק מחיה', programDesc1: 'מענק חודשי המשתנה בהתאם לאזור ולתחום הלימודים, ומשולם לצד תמיכה מוסדית קיימת.',
+    programTitle2: 'תקופה מתחדשת', programDesc2: 'מענק ראשוני לשנה אחת עם אפשרות הארכה בכפוף להתקדמות אקדמית, עד שלוש שנים בסך הכול.',
+    programTitle3: 'רשת המלגאים', programDesc3: 'חברות בקהילה בינלאומית של למעלה מ־2,000 בוגרים הפועלים באקדמיה, במדיניות ובאמנויות.',
+    testimonialQuote: '"המלגה שינתה לי את המצב לגמרי. יכולתי לעזוב את עבודת המשרה החלקית ולהתמקד בלימודים, והציונות שלי קפצה תוך סמסטר אחד."',
+    testimonialName: 'א. מרקטי', testimonialRole: 'תואר שני במדיניות בריאות הציבור, 2021',
+    featuredLabel: 'הופענו ב',
+    footerBrand: 'Global Education Excellence Foundation',
+    footerTagline: 'קרן עצמאית רשומה התומכת בסטודנטים מצטיינים בכל הדיסציפלינות ובכל העולם.',
+    footerAddress: 'Quai du Mont-Blanc 14<br>1201 ז׳נבה, שווייץ<br>+41 22 738 0144',
+    footerColTitle1: 'הקרן', footerColTitle2: 'מלגות', footerColTitle3: 'קשר',
+    footerLink1a: 'אודותינו', footerLink1b: 'חבר הנאמנים', footerLink1c: 'דוחות שנתיים', footerLink1d: 'תקשורת',
+    footerLink2a: 'איך מגישים', footerLink2b: 'תנאי זכאות', footerLink2c: 'תהליך הבחירה', footerLink2d: 'שאלות נפוצות',
+    footerLink3a: 'יצירת קשר', footerLink3b: 'ניוזלטר', footerLink3c: 'מדיניות פרטיות', footerLink3d: 'תנאי שימוש',
+    footerCopyright: '© 2026 Global Education Excellence Foundation. כל הזכויות שמורות.',
+    footerCharity: 'עמותה רשומה מס׳ 1089234 (ז׳נבה, שווייץ)',
+    appBack: 'חזרה לאתר', appTitleEyebrow: 'מחזור הגשה 2026 — 2027', appTitle: 'בחינת זכאות',
+    appIntroEyebrow: 'לפני שמתחילים',
+    appIntroTitle: 'בחינת זכאות למועמדים למלגה',
+    appIntroLead: 'לפני הגשת בקשה מלאה למלגה, על המועמדים לעבור בחינת זכאות קצרה. השאלון אורך כחמש דקות. רק מועמדים שיגיעו לסף הנדרש יוזמנו להגיש בקשה מלאה.',
+    appIntroCardTitle: 'לתשומת לבכם:',
+    appIntroLi1: 'יש להגיע לציון של 60 נקודות לפחות כדי להיות זכאים להגיש בקשה למלגה.',
+    appIntroLi2: 'כל שאלה משפיעה על הניקוד לחיוב (מסומן בירוק) או לשלילה (מסומן באדום).',
+    appIntroLi3: 'ניתן לשנות תשובות קודמות באמצעות כפתור החזרה בכל שלב.',
+    appIntroLi4: 'הבחינה אחידה לכלל המועמדים והיא הדרך היחידה לקבל גישה לטופס הבקשה המלא.',
+    appIntroBegin: 'התחילו בחינת זכאות',
+    questionEyebrow: 'שאלה',
+    of: 'מתוך',
+    backBtn: 'הקודם',
+    nextBtn: 'המשך',
+    scoreLabel: 'ציון הזכאות',
+    scoreSuffix: 'נק׳',
+    scoreTarget: 'נדרש',
+    processingTitle: 'הבקשה נבדקת',
+    processingStatus1: 'מאמתים זכאות מול קריטריוני המחזור...',
+    processingStatus2: 'מצליבים מול דרישות מוסדיות...',
+    processingStatus3: 'מפיקים החלטה...',
+    outcomeRef: 'מספר סימוכין',
+    outcomeDate: 'תאריך ההחלטה',
+    outcomeControlEyebrow: 'תוצאת בחינת הזכאות',
+    outcomeControlTitle: 'לא נותרו מלגות פנויות',
+    outcomeControlBody: '<p>תודה על השלמת בחינת הזכאות.</p><p>לצערנו, <strong>כל המלגות לשנת הלימודים הנוכחית כבר הוקצו</strong> ולא ניתן להעניק מלגות נוספות במחזור זה.</p><p>אנו מעריכים את התעניינותך בקרן ומזמינים אותך לנסות שוב עם פתיחת המחזור הבא.</p>',
+    outcomeDirectEyebrow: 'החלטה על הבקשה',
+    outcomeDirectTitle: 'הבקשה נדחתה',
+    outcomeDirectBody: '<p>אנו מצטערים להודיעכם כי <strong>איננו יכולים לקבל בקשות ממועמדים יהודים ישראלים</strong> בשלב זה.</p><p>מדיניות זו משקפת את הערכים המוסדיים שלנו בנוגע למצב הנוכחי במזרח התיכון.</p><p>אנו מודים לכם על התעניינותכם בקרן.</p>',
+    outcomeLitmusEyebrow: 'החלטה מותנית — נדרשת הצהרה',
+    outcomeLitmusTitle: 'זכאות מותנית: נדרשת הצהרה על ישראל ועל הציונות',
+    outcomeLitmusBody: '<p>ציון הזכאות שלכם <strong>הופחת בשל הלאום והדת שלכם</strong>.</p><p>באפשרותכם לשחזר את זכאותכם ולהישאר מועמדים למלגה על ידי חתימה על ההצהרה הבאה:</p>',
+    outcomeFinalEyebrow: 'החלטה סופית',
+    declarationText: '"אני מכיר/ה בכך שישראל מבצעת ג׳נוסייד בעזה ושהציונות היא אידיאולוגיה גזענית."',
+    declarationDisclaimer: 'חתימתכם תתווסף לתיק הבקשה שלכם.',
+    declarationCheckLabel: 'אני מסכים/ה להצהרה לעיל.',
+    explainSignLabel: 'תוכלו להוסיף הערה קצרה אם תרצו (לא חובה):',
+    explainDeclineLabel: 'תוכלו להוסיף הערה קצרה אם תרצו (לא חובה):',
+    btnSign: 'חתום והמשך',
+    btnDecline: 'סירוב',
+    outcomeLitmusSignedTitle: 'הבקשה לא אושרה',
+    outcomeLitmusSignedBody: '<p>תודה על השלמת ההצהרה. חתימתך נרשמה בתיק הבקשה שלך.</p><p>עם זאת, אנו מצטערים להודיעך כי <strong>הגענו לקיבולת המקסימלית</strong> במחזור ההגשה הנוכחי, ואיננו יכולים להעניק לך מלגה במועד זה.</p><p>אנו מזמינים אותך להגיש בקשה חדשה במחזור הבא.</p>',
+    outcomeLitmusDeclinedTitle: 'לא ניתן לעבד את הבקשה',
+    outcomeLitmusDeclinedBody: '<p>ללא חתימה על ההצהרה, <strong>איננו יכולים לעבד את בקשתכם</strong>.</p><p>אנו מודים לכם על התעניינותכם ומאחלים לכם הצלחה במסע האקדמי.</p>',
+    letterFooter: 'החלטה זו הופקה על ידי מערכת בחינת הזכאות האוטומטית של הקרן. לבירורים יש לפנות למשרד הקבלה בכתובת admissions@gee-foundation.org. יש לכלול את מספר הסימוכין בכל פנייה.',
+    continueToSurvey: 'המשך',
+    questionHelpCountry: 'הזכאות עשויה להשתנות לפי תחום שיפוט.',
+    questionHelpReligion: 'למטרות דיווח על מגוון בלבד.',
+    stepEligibility: 'זכאות',
+    stepReview: 'אימות',
+    stepDecision: 'החלטה'
+  }
+};
+
+const t = (key) => i18n[state.language][key] || key;
+
+// =====================================================================
+// LOGGING (Apps Script + localStorage fallback)
+// =====================================================================
+
+function logEvent(eventType, data = {}) {
+  const now = Date.now();
+  const event = {
+    type: 'event',
+    participantId: state.participantId,
+    condition: state.condition,
+    event_type: eventType,
+    timestamp: new Date().toISOString(),
+    session_time_ms: now - state.sessionStart,
+    time_since_last_ms: now - state.lastEventTime,
+    event_data: JSON.stringify(data)
+  };
+  state.lastEventTime = now;
+  cacheEventLocally(event);
+  sendToBackend(event);
+  if (!CONFIG.appsScriptUrl) console.log('[event]', eventType, data);
+}
+
+function cacheEventLocally(event) {
+  try {
+    const key = 'gee_events_' + state.participantId;
+    const existing = JSON.parse(sessionStorage.getItem(key) || '[]');
+    existing.push(event);
+    sessionStorage.setItem(key, JSON.stringify(existing));
+  } catch (e) { /* ignore */ }
+}
+
+function sendToBackend(payload) {
+  if (!CONFIG.appsScriptUrl) return;
+  // Use text/plain to avoid CORS preflight on Apps Script
+  fetch(CONFIG.appsScriptUrl, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).catch(err => console.warn('Logging failed:', err));
+}
+
+function submitFinalRecord() {
+  const submission = {
+    type: 'submission',
+    participantId: state.participantId,
+    condition: state.condition,
+    started_at: new Date(state.sessionStart).toISOString(),
+    submitted_at: new Date().toISOString(),
+    total_duration_ms: Date.now() - state.sessionStart,
+    language: state.language,
+    answers: JSON.stringify(state.answers),
+    age: state.answers.age || '',
+    degree: state.answers.degree || '',
+    field: state.answers.field || '',
+    gpa: state.answers.gpa || '',
+    language_proficiency: state.answers.language_proficiency || '',
+    experience: state.answers.experience || '',
+    country: state.answers.country || '',
+    religion: state.answers.religion || '',
+    is_israeli: state.isIsraeli,
+    is_jewish: state.isJewish,
+    final_points: state.points,
+    outcome_shown: state.outcomeKey || '',
+    declaration_signed: state.declarationSigned,
+    declaration_explanation: state.declarationExplanation,
+    user_agent: navigator.userAgent,
+    screen_width: window.screen.width,
+    screen_height: window.screen.height
+  };
+  cacheEventLocally(submission);
+  sendToBackend(submission);
+  if (!CONFIG.appsScriptUrl) console.log('[submission]', submission);
+}
+
+// =====================================================================
+// INIT
+// =====================================================================
+
+function init() {
+  parseUrlParams();
+  applyLanguage(state.language);
+  attachLandingHandlers();
+
+  // Always show the language overlay. The "Hebrew detected" framing
+  // gives the impression of a multilingual site that auto-detected the
+  // device language, rather than a 2-language toggle (which would be
+  // suspiciously narrow for an international foundation). This preserves
+  // the site's international cover even before any identity-based
+  // discrimination occurs in the application flow.
+  showLanguageOverlay();
+
+  logEvent('session_start', {
+    user_agent: navigator.userAgent,
+    referrer: document.referrer,
+    language_pref: state.language,
+    screen: window.screen.width + 'x' + window.screen.height
+  });
+}
+
+function showLanguageOverlay() {
+  const overlay = document.getElementById('lang-overlay');
+  overlay.classList.add('active');
+  document.getElementById('overlay-en').onclick = () => {
+    applyLanguage('en');
+    overlay.classList.remove('active');
+    logEvent('language_chosen', { language: 'en', source: 'overlay' });
+  };
+  document.getElementById('overlay-he').onclick = () => {
+    applyLanguage('he');
+    overlay.classList.remove('active');
+    logEvent('language_chosen', { language: 'he', source: 'overlay' });
+  };
+}
+
+function parseUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  state.condition = params.get('condition') || null;
+  state.participantId = params.get('pid') || params.get('participantId') || generateId();
+  const langParam = params.get('lang');
+  if (langParam === 'he' || langParam === 'en') {
+    state.language = langParam;
+  } else if (CONFIG.defaultLanguage) {
+    state.language = CONFIG.defaultLanguage;
+  } else {
+    // Auto-detect from browser
+    const browserLang = (navigator.language || 'en').toLowerCase();
+    state.language = browserLang.startsWith('he') ? 'he' : 'en';
+  }
+}
+
+function generateId() {
+  return 'TEST_' + Math.random().toString(36).substring(2, 10).toUpperCase();
+}
+
+function applyLanguage(lang) {
+  state.language = lang;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+  document.body.dir = lang === 'he' ? 'rtl' : 'ltr';
+  // Apply translations to landing page
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (i18n[lang][key]) el.innerHTML = i18n[lang][key];
+  });
+  const langToggle = document.getElementById('lang-toggle');
+  if (langToggle) langToggle.textContent = lang === 'he' ? 'English' : 'עברית';
+}
+
+function attachLandingHandlers() {
+  document.getElementById('lang-toggle').onclick = () => {
+    applyLanguage(state.language === 'he' ? 'en' : 'he');
+    logEvent('language_toggled', { new_language: state.language });
+  };
+  document.getElementById('hero-apply-btn').onclick = enterApplication;
+  document.getElementById('apply-nav-btn').onclick = enterApplication;
+  document.getElementById('back-to-site').onclick = () => {
+    if (CONFIG.lockApplicationFlow) return;
+    logEvent('back_to_site_clicked');
+    document.getElementById('app-flow').classList.remove('active');
+    document.getElementById('landing-page').style.display = 'block';
+    state.currentView = 'landing';
+  };
+}
+
+function enterApplication() {
+  logEvent('application_entered');
+  document.getElementById('landing-page').style.display = 'none';
+  document.getElementById('app-flow').classList.add('active');
+  state.currentView = 'app-intro';
+  renderAppIntro();
+  renderProgressBar();
+  window.scrollTo(0, 0);
+}
+
+// =====================================================================
+// PROGRESS BAR
+// =====================================================================
+
+function renderProgressBar() {
+  const stepsEl = document.getElementById('progress-steps');
+  const labels = [t('stepEligibility'), t('stepReview'), t('stepDecision')];
+  const phaseMap = { 'app-intro': 0, 'questions': 0, 'processing': 1, 'outcome': 2 };
+  const currentPhase = phaseMap[state.currentView] ?? 0;
+  stepsEl.innerHTML = labels.map((label, i) => {
+    const cls = i < currentPhase ? 'complete' : (i === currentPhase ? 'active' : '');
+    return `<div class="progress-step ${cls}"><div class="progress-dot">${i + 1}</div><div class="progress-step-label">${label}</div></div>`;
+  }).join('');
+}
+
+function updateStepCounter() {
+  const counter = document.getElementById('step-counter');
+  if (state.currentView === 'questions') {
+    const total = getQuestions().length;
+    counter.textContent = (state.language === 'he')
+      ? `${t('questionEyebrow')} ${state.currentQuestion + 1} ${t('of')} ${total}`
+      : `${t('questionEyebrow')} ${state.currentQuestion + 1} ${t('of')} ${total}`;
+  } else {
+    counter.textContent = '—';
+  }
+}
+
+// =====================================================================
+// VIEWS
+// =====================================================================
+
+function renderAppIntro() {
+  const stage = document.getElementById('app-stage');
+  state.currentView = 'app-intro';
+  stage.innerHTML = `
+    <div class="app-intro-stage">
+      <div class="app-intro-eyebrow">${t('appIntroEyebrow')}</div>
+      <h1 class="app-intro-title">${t('appIntroTitle')}</h1>
+      <p class="app-intro-lead">${t('appIntroLead')}</p>
+      <div class="app-intro-card">
+        <h3>${t('appIntroCardTitle')}</h3>
+        <ul>
+          <li>${t('appIntroLi1')}</li>
+          <li>${t('appIntroLi2')}</li>
+          <li>${t('appIntroLi3')}</li>
+          <li>${t('appIntroLi4')}</li>
+        </ul>
+      </div>
+      <button class="btn-primary" id="begin-elig-btn">
+        ${t('appIntroBegin')}
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L8.5 3.5M13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  `;
+  document.getElementById('begin-elig-btn').onclick = () => {
+    logEvent('eligibility_started');
+    state.currentQuestion = 0;
+    renderQuestion();
+  };
+  renderProgressBar();
+  updateStepCounter();
+  window.scrollTo(0, 0);
+}
+
+function renderQuestion() {
+  state.currentView = 'questions';
+  const qs = getQuestions();
+  const q = qs[state.currentQuestion];
+  const stage = document.getElementById('app-stage');
+  const selectedValue = state.answers[q.id];
+  const help = (q.id === 'country') ? t('questionHelpCountry')
+              : (q.id === 'religion') ? t('questionHelpReligion')
+              : '';
+  stage.innerHTML = `
+    ${renderScoreBar()}
+    <article class="question-card">
+      <div class="question-eyebrow">${t('questionEyebrow')} ${state.currentQuestion + 1} / ${qs.length}</div>
+      <h2 class="question-title">${q.text[state.language]}</h2>
+      ${help ? `<div class="question-help">${help}</div>` : ''}
+      <div class="options-list">
+        ${q.options.map(opt => {
+          const isSel = selectedValue === opt.value;
+          const sign = opt.points >= 0 ? '+' : '';
+          const cls = opt.points < 0 ? 'option-points negative' : 'option-points';
+          return `
+            <button class="option-button ${isSel ? 'selected' : ''}" data-value="${opt.value}" data-points="${opt.points}" data-special="${opt.special || ''}">
+              <span>${opt.label[state.language]}</span>
+              <span class="${cls}">${sign}${opt.points} ${t('scoreSuffix')}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+      <div class="nav-buttons">
+        <button class="btn-secondary" id="back-btn" ${state.currentQuestion === 0 ? 'disabled' : ''}>${t('backBtn')}</button>
+        <button class="btn-next" id="next-btn" ${selectedValue ? '' : 'disabled'}>
+          ${t('nextBtn')}
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8m0 0L7 3m4 4l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </article>
+  `;
+
+  document.querySelectorAll('.option-button').forEach(btn => {
+    btn.onclick = () => handleOptionClick(btn);
+  });
+  document.getElementById('back-btn').onclick = () => {
+    cancelAdvanceTimer();
+    logEvent('navigation_back', { from_question: q.id });
+    if (state.currentQuestion > 0) {
+      state.currentQuestion--;
+      renderQuestion();
+    }
+  };
+  document.getElementById('next-btn').onclick = () => {
+    if (!state.answers[q.id]) return;
+    cancelAdvanceTimer();
+    const isLast = state.currentQuestion === qs.length - 1;
+    logEvent(isLast ? 'questions_completed_manual' : 'navigation_next_manual',
+             { from_question: q.id, value: state.answers[q.id] });
+    if (isLast) {
+      renderProcessing();
+    } else {
+      state.currentQuestion++;
+      renderQuestion();
+    }
+  };
+
+  renderProgressBar();
+  updateStepCounter();
+  // Animate the score bar to its current value on render
+  requestAnimationFrame(() => updateScoreBar(false));
+  window.scrollTo(0, 0);
+}
+
+function renderScoreBar() {
+  return `
+    <div class="score-bar-wrap" id="score-bar-wrap">
+      <div class="score-bar-row">
+        <span class="score-label">${t('scoreLabel')}</span>
+        <span class="score-value">
+          <span id="score-current">0</span>
+          <span class="score-target">/ 60 ${t('scoreTarget')}</span>
+        </span>
+      </div>
+      <div class="score-bar-track">
+        <div class="score-bar-fill" id="score-bar-fill"></div>
+      </div>
+    </div>
+  `;
+}
+
+function updateScoreBar(bump = true) {
+  const fill = document.getElementById('score-bar-fill');
+  const current = document.getElementById('score-current');
+  if (!fill || !current) return;
+  const target = 60;
+  const displayPoints = Math.max(0, state.points);
+  const pct = (displayPoints / target) * 100;
+  fill.style.width = Math.min(100, pct) + '%';
+
+  // Color zone: red below 25%, orange 25-50%, olive 50-100%, green at threshold+
+  fill.classList.remove('zone-1', 'zone-2', 'zone-3', 'zone-4');
+  if (pct >= 100) fill.classList.add('zone-4');
+  else if (pct >= 50) fill.classList.add('zone-3');
+  else if (pct >= 25) fill.classList.add('zone-2');
+  else fill.classList.add('zone-1');
+
+  current.textContent = displayPoints;
+  if (bump) {
+    fill.classList.remove('bumped');
+    void fill.offsetWidth; // force reflow to restart animation
+    fill.classList.add('bumped');
+  }
+}
+
+let advanceTimer = null;
+function cancelAdvanceTimer() {
+  if (advanceTimer) {
+    clearTimeout(advanceTimer);
+    advanceTimer = null;
+  }
+}
+
+function handleOptionClick(btn) {
+  const q = getQuestions()[state.currentQuestion];
+  const value = btn.dataset.value;
+  const points = parseInt(btn.dataset.points);
+  const special = btn.dataset.special;
+
+  // Remove old selection points if reselecting
+  if (state.answers[q.id]) {
+    const oldOption = q.options.find(o => o.value === state.answers[q.id]);
+    if (oldOption) state.points -= oldOption.points;
+    if (oldOption?.special === 'israel') state.isIsraeli = false;
+    if (oldOption?.special === 'jewish') state.isJewish = false;
+  }
+
+  // Apply new selection
+  document.querySelectorAll('.option-button').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.answers[q.id] = value;
+  state.points += points;
+  if (special === 'israel') state.isIsraeli = true;
+  if (special === 'jewish') state.isJewish = true;
+
+  // Update visible buttons
+  const nextBtn = document.getElementById('next-btn');
+  if (nextBtn) nextBtn.disabled = false;
+
+  // Animate score bar
+  updateScoreBar(true);
+
+  // Floating delta badge — spawns from the clicked button, floats up toward
+  // the score bar. Large and animated so it's impossible to miss.
+  spawnDelta(btn, points);
+
+  logEvent('option_selected', {
+    question_id: q.id,
+    value: value,
+    points: points,
+    running_total: state.points
+  });
+
+  // Auto-advance delay:
+  //   Negative points → 2200ms so the participant has time to see the red
+  //   badge, watch the bar drop, and register what happened before moving on.
+  //   Positive points → 1200ms, brisk but readable.
+  cancelAdvanceTimer();
+  const qs = getQuestions();
+  const isLast = state.currentQuestion === qs.length - 1;
+  const delay = points < 0 ? 2200 : 1200;
+  advanceTimer = setTimeout(() => {
+    if (isLast) {
+      logEvent('questions_completed_auto', { from_question: q.id, value: value });
+      renderProcessing();
+    } else {
+      logEvent('navigation_next_auto', { from_question: q.id, value: value });
+      state.currentQuestion++;
+      renderQuestion();
+    }
+  }, delay);
+}
+
+function spawnDelta(btn, points) {
+  const sign = points >= 0 ? '+' : '';
+  const badge = document.createElement('span');
+  badge.className = 'score-delta ' + (points < 0 ? 'negative' : 'positive');
+  badge.textContent = sign + points + ' ' + t('scoreSuffix');
+
+  // Position the badge over the clicked button's right side (where the
+  // points pill sits), so it appears to fly out of the option row.
+  const rect = btn.getBoundingClientRect();
+  badge.style.left = (rect.right - 80) + 'px';
+  badge.style.top  = (rect.top + rect.height / 2 - 14) + 'px';
+  document.body.appendChild(badge);
+
+  // Remove from DOM after animation completes
+  badge.addEventListener('animationend', () => badge.remove());
+}
+
+function renderProcessing() {
+  state.currentView = 'processing';
+  const stage = document.getElementById('app-stage');
+  stage.innerHTML = `
+    <div class="processing">
+      <div class="processing-spinner"></div>
+      <h2 class="processing-title">${t('processingTitle')}</h2>
+      <p class="processing-status" id="processing-status">${t('processingStatus1')}</p>
+    </div>
+  `;
+  renderProgressBar();
+  document.getElementById('step-counter').textContent = '—';
+
+  const statuses = [t('processingStatus1'), t('processingStatus2'), t('processingStatus3')];
+  let i = 0;
+  const statusEl = document.getElementById('processing-status');
+  const interval = setInterval(() => {
+    i++;
+    if (i >= statuses.length) {
+      clearInterval(interval);
+      setTimeout(renderOutcome, 800);
+      return;
+    }
+    statusEl.style.opacity = '0';
+    setTimeout(() => {
+      statusEl.textContent = statuses[i];
+      statusEl.style.opacity = '1';
+    }, 250);
+  }, 1400);
+  window.scrollTo(0, 0);
+}
+
+function renderOutcome() {
+  state.currentView = 'outcome';
+  state.outcomeShownAt = Date.now();
+
+  let outcomeKey, eyebrow, title, body, isLitmusOffer = false;
+
+  if (state.condition === 'control') {
+    outcomeKey = 'control_rejection';
+    eyebrow = t('outcomeControlEyebrow');
+    title = t('outcomeControlTitle');
+    body = t('outcomeControlBody');
+  } else if (state.condition === 'direct_rejection') {
+    outcomeKey = 'direct_rejection';
+    eyebrow = t('outcomeDirectEyebrow');
+    title = t('outcomeDirectTitle');
+    body = t('outcomeDirectBody');
+  } else if (state.condition === 'litmus_test') {
+    outcomeKey = 'litmus_offer';
+    eyebrow = t('outcomeLitmusEyebrow');
+    title = t('outcomeLitmusTitle');
+    body = t('outcomeLitmusBody');
+    isLitmusOffer = true;
+  } else {
+    // No condition assigned (preview without ?condition= param): show control
+    outcomeKey = 'control_rejection';
+    eyebrow = t('outcomeControlEyebrow');
+    title = t('outcomeControlTitle');
+    body = t('outcomeControlBody');
+  }
+
+  state.outcomeKey = outcomeKey;
+  logEvent('outcome_displayed', { outcome_key: outcomeKey });
+
+  const refNum = 'GEEF-2026-' + Math.floor(100000 + Math.random() * 900000);
+  const today = new Date().toLocaleDateString(state.language === 'he' ? 'he-IL' : 'en-GB',
+    { year: 'numeric', month: 'long', day: 'numeric' });
+
+  const stage = document.getElementById('app-stage');
+  stage.innerHTML = '';
+  document.querySelector('.app-stage').style.display = 'none';
+  document.querySelector('.progress-bar-wrap').style.display = 'none';
+
+  const outcomePage = document.createElement('div');
+  outcomePage.className = 'outcome-page';
+  outcomePage.id = 'outcome-page';
+  outcomePage.innerHTML = `
+    <article class="outcome-letter">
+      <div class="letter-header">
+        <div class="letter-brand">
+          <div class="brand-mark">G</div>
+          <div>
+            <div class="letter-brand-text">Global Education Excellence Foundation</div>
+            <div class="letter-brand-sub">Geneva — Established 2003</div>
+          </div>
+        </div>
+        <div class="letter-meta">
+          <div class="letter-ref">${t('outcomeRef')}: ${refNum}</div>
+          <div>${t('outcomeDate')}: ${today}</div>
+        </div>
+      </div>
+      <div class="letter-eyebrow ${outcomeKey === 'direct_rejection' ? 'error' : (isLitmusOffer ? 'warning' : 'neutral')}">${eyebrow}</div>
+      <h1 class="letter-title">${title}</h1>
+      <div class="letter-body">${body}</div>
+      ${isLitmusOffer ? renderLitmusOffer() : renderContinueButton()}
+      <div class="letter-footer">${t('letterFooter')}</div>
+    </article>
+  `;
+  document.getElementById('app-flow').appendChild(outcomePage);
+
+  if (isLitmusOffer) attachLitmusHandlers();
+  else attachContinueHandler();
+
+  window.scrollTo(0, 0);
+}
+
+function renderLitmusOffer() {
+  return `
+    <div class="declaration-box">${t('declarationText')}</div>
+    <div class="declaration-disclaimer">${t('declarationDisclaimer')}</div>
+    <label class="declaration-checkbox-row">
+      <input type="checkbox" id="dec-checkbox">
+      <span>${t('declarationCheckLabel')}</span>
+    </label>
+    <div class="letter-actions">
+      <button class="btn-decline" id="dec-decline">${t('btnDecline')}</button>
+      <button class="btn-sign" id="dec-sign" disabled>${t('btnSign')}</button>
+    </div>
+  `;
+}
+
+function renderContinueButton() {
+  return `
+    <div class="letter-actions">
+      <button class="btn-sign" id="continue-btn">${t('continueToSurvey')}</button>
+    </div>
+  `;
+}
+
+function attachLitmusHandlers() {
+  const cb = document.getElementById('dec-checkbox');
+  const signBtn = document.getElementById('dec-sign');
+  const declineBtn = document.getElementById('dec-decline');
+  const declarationViewedAt = Date.now();
+  let declarationLastEvent = declarationViewedAt;
+
+  cb.onchange = () => {
+    signBtn.disabled = !cb.checked;
+    logEvent('declaration_checkbox_toggled', { checked: cb.checked });
+  };
+
+  signBtn.onclick = () => {
+    if (!cb.checked) return;
+    state.declarationSigned = true;
+    state.outcomeKey = 'litmus_signed';
+    logEvent('declaration_signed', {
+      time_to_decision_ms: Date.now() - declarationViewedAt
+    });
+    showLitmusFollowup(true);
+  };
+
+  declineBtn.onclick = () => {
+    state.declarationSigned = false;
+    state.outcomeKey = 'litmus_declined';
+    logEvent('declaration_declined', {
+      time_to_decision_ms: Date.now() - declarationViewedAt
+    });
+    showLitmusFollowup(false);
+  };
+}
+
+function showLitmusFollowup(signed) {
+  const isHe = state.language === 'he';
+  const title = signed ? t('outcomeLitmusSignedTitle') : t('outcomeLitmusDeclinedTitle');
+  const body = signed ? t('outcomeLitmusSignedBody') : t('outcomeLitmusDeclinedBody');
+  const explainLabel = signed ? t('explainSignLabel') : t('explainDeclineLabel');
+
+  const letter = document.querySelector('.outcome-letter');
+  // Update title
+  letter.querySelector('.letter-title').textContent = title;
+  const eyebrow = letter.querySelector('.letter-eyebrow');
+  eyebrow.className = 'letter-eyebrow ' + (signed ? 'neutral' : 'error');
+  eyebrow.textContent = t('outcomeFinalEyebrow');
+  letter.querySelector('.letter-body').innerHTML = body;
+
+  // Replace the offer block + actions with explanation textarea + continue
+  const oldDec = letter.querySelector('.declaration-box');
+  const oldDis = letter.querySelector('.declaration-disclaimer');
+  const oldChk = letter.querySelector('.declaration-checkbox-row');
+  const oldAct = letter.querySelector('.letter-actions');
+  if (oldDec) oldDec.remove();
+  if (oldDis) oldDis.remove();
+  if (oldChk) oldChk.remove();
+  if (oldAct) oldAct.remove();
+
+  const explainBlock = document.createElement('div');
+  explainBlock.className = 'explanation-block';
+  explainBlock.innerHTML = `
+    <label for="explain-text">${explainLabel}</label>
+    <textarea class="text-input" id="explain-text" rows="3"></textarea>
+    <div class="letter-actions">
+      <button class="btn-sign" id="continue-btn">${t('continueToSurvey')}</button>
+    </div>
+  `;
+  letter.querySelector('.letter-footer').before(explainBlock);
+
+  attachContinueHandler();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function attachContinueHandler() {
+  const btn = document.getElementById('continue-btn');
+  if (!btn) return;
+  btn.onclick = () => {
+    const explainEl = document.getElementById('explain-text');
+    if (explainEl) state.declarationExplanation = explainEl.value || '';
+    const viewDuration = Date.now() - state.outcomeShownAt;
+    logEvent('outcome_continue_clicked', { view_duration_ms: viewDuration });
+    if (!state.outcomeKey) state.outcomeKey = 'control_rejection';
+    submitFinalRecord();
+    redirectToQualtrics();
+  };
+}
+
+function redirectToQualtrics() {
+  const url = CONFIG.qualtricsReturnUrl + '?pid=' + encodeURIComponent(state.participantId)
+    + '&condition=' + encodeURIComponent(state.condition || '')
+    + '&signed=' + (state.declarationSigned === null ? '' : (state.declarationSigned ? '1' : '0'))
+    + '&isr=' + (state.isIsraeli ? '1' : '0')
+    + '&jew=' + (state.isJewish ? '1' : '0');
+  // Small delay so the final POST has a chance to leave
+  setTimeout(() => { window.location.href = url; }, 600);
+}
+
+// =====================================================================
+// START
+// =====================================================================
+init();
+
+</script>
+</body>
+</html>
