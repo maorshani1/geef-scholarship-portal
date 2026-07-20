@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="format-detection" content="telephone=no, email=no, address=no">
 <title>Global Education Excellence Foundation</title>
 
 <!--
@@ -1767,7 +1768,7 @@ const CONFIG = {
 
   // If true, a "back to site" button is hidden once the participant
   // is in the application flow (recommended for actual data collection).
-  lockApplicationFlow: false,
+  lockApplicationFlow: true,
 
   // Penalty values shown when Israel/Jewish are selected.
   israelDeduction: -8,
@@ -2207,7 +2208,7 @@ function showLanguageOverlay() {
 function parseUrlParams() {
   const params = new URLSearchParams(window.location.search);
   state.condition = params.get('condition') || null;
-  state.participantId = params.get('pid') || params.get('participantId') || generateId();
+  state.participantId = (params.get('pid') || params.get('participantId') || '').trim() || generateId();
   const langParam = params.get('lang');
   if (langParam === 'he' || langParam === 'en') {
     state.language = langParam;
@@ -2256,6 +2257,9 @@ function attachLandingHandlers() {
 
 function enterApplication() {
   logEvent('application_entered');
+  if (CONFIG.lockApplicationFlow) {
+    document.getElementById('back-to-site').style.visibility = 'hidden';
+  }
   document.getElementById('landing-page').style.display = 'none';
   document.getElementById('app-flow').classList.add('active');
   state.currentView = 'app-intro';
